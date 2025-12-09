@@ -6,21 +6,21 @@ import xml.etree.ElementTree as ET
 
 class FileNotFound(Exception):
     """
-    Виняток, коли файл не найдено
+    Exception raised when file is not found
     """
     pass
 
 class FileCorrupted(Exception):
     """
-    Виняток, коли файл пошкодженно
+    Exception raised when file is corrupted
     """
     pass
 
 def logged(exception_cls, mode): 
     """
-    Параметризований декоратор.
-    :param exception_cls: Клас винятку, який потрібно логувати
-    :param mode: Режим логування ('console', 'file')
+     Parameterized decorator.
+    :param exception_cls: Exception class to log
+    :param mode: Logging mode ('console', 'file')
     """
     def decorator(func):
         @wraps(func) 
@@ -47,7 +47,7 @@ def logged(exception_cls, mode):
                 handler.setFormatter(formatter)
                 logger.addHandler(handler)
 
-                logger.error(f"Виняток у методі '{func.__name__}': {e}")
+                logger.error(f"Exception in method '{func.__name__}': {e}")
 
                 raise e 
         return wrapper
@@ -57,7 +57,7 @@ class XmlFileManager:
     def __init__(self, filepath):
         self.filepath = filepath
         if not os.path.exists(self.filepath):
-            raise FileNotFound(f"Файл за шляхом '{self.filepath}' не знайдено.")
+            raise FileNotFound(f"File at path '{self.filepath}' not found.")
         
     @logged(FileCorrupted, mode="console")
     def read(self):
