@@ -62,35 +62,35 @@ class XmlFileManager:
     @logged(FileCorrupted, mode="console")
     def read(self):
         """
-        Читає XML файл та повертає кореневий елемент
+        Reads an XML file and returns the root element
         """
         try:
             tree = ET.parse(self.filepath)
         except ET.ParseError:
-            raise FileCorrupted(f"Файл '{self.filepath}' пошкоджено або має невірний формат XML.")
+            raise FileCorrupted(f"File '{self.filepath}' is corrupted or has invalid XML format.")
         except PermissionError:
-             raise FileCorrupted(f"Немає прав доступу до файлу '{self.filepath}'.")
+             raise FileCorrupted(f"No permission to access file '{self.filepath}'.")
         except Exception as e:
-            raise FileCorrupted(f"Невідома помилка при читанні: {e}")
+            raise FileCorrupted(f"Unknown error during reading: {e}")
         return tree.getroot()
         
     @logged(FileCorrupted, mode="file")
     def write(self, data_element):
         """
-        Перезаписує файл новим вмістом.
-        :param data_element: Об'єкт xml.etree.ElementTree.Element
+        Overwrites file with new content.
+        :param data_element: xml.etree.ElementTree.Element object
         """
         try:
             tree = ET.ElementTree(data_element)
             tree.write(self.filepath, encoding='utf-8', xml_declaration=True)
-            print(f"Дані успішно записано у {self.filepath}")
+            print(f"Data successfully written to {self.filepath}")
         except Exception as e:
-            raise FileCorrupted(f"Помилка при запису у файл: {e}")
+            raise FileCorrupted(f"Error during writing to file: {e}")
         
     @logged(FileCorrupted, mode="file")
     def append(self, new_child_element):
         """
-        Дописує новий елемент у існуючий XML файл.
+        Appends new element to existing XML file.
         """
         try:
             tree = ET.parse(self.filepath)
@@ -99,11 +99,11 @@ class XmlFileManager:
             root.append(new_child_element)
             
             tree.write(self.filepath, encoding='utf-8', xml_declaration=True)
-            print(f"Елемент успішно додано у {self.filepath}")
+            print(f"Element successfully added to {self.filepath}")
         except ET.ParseError:
-            raise FileCorrupted("Неможливо дописати: файл пошкоджено.")
+            raise FileCorrupted("Cannot append: the file is corrupted.")
         except Exception as e:
-            raise FileCorrupted(f"Помилка при дописуванні (append): {e}")
+            raise FileCorrupted(f"Error during append: {e}")
         
 if __name__ == "__main__":
     filename = "data_var4.xml"
@@ -115,18 +115,18 @@ if __name__ == "__main__":
 
     tree = ET.ElementTree(initial_root)
     tree.write(filename, encoding='utf-8', xml_declaration=True)
-    print(f"Тестовий файл '{filename}' створено/оновлено")
+    print(f"Test file '{filename}' created/updated")
 
     try:
         manager = XmlFileManager(filename)
 
-        print("\nЧитання файлу")
+        print("\nReading file")
         root = manager.read()
-        print(f"Корінь: {root.tag}")
+        print(f"Root: {root.tag}")
         for child in root:
             print(f"{child.tag}: {child.text}")
 
-        print("\nДописування (Append)")
+        print("\nAppending a new record")
         new_student = ET.Element("Student")
         new_student.set("id", "2")
         new_student.text = "Petrov Petro"
@@ -134,16 +134,16 @@ if __name__ == "__main__":
         manager.append(new_student)
 
         root_updated = manager.read()
-        print(f"Кількість записів після append: {len(root_updated)}")
+        print(f"Number of records after append: {len(root_updated)}")
 
-        print("\nПерезапис (Write)")
+        print("\nOverwriting (Write)")
         new_root = ET.Element("Library")
         book = ET.SubElement(new_root, "Book")
         book.text = "C++ Programming"
         
         manager.write(new_root)
         
-        print("\nТестування помилок")
+        print("\nTesting errors")
         
         with open("corrupted.xml", "w") as f:
             f.write("Not XML content <broken tag")
@@ -159,8 +159,8 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"Unexpected: {e}")
 
-    print("\nТест конструктора (неіснуючий файл)")
+    print("\nConstructor test (non-existent file)")
     try:
         XmlFileManager("non_existent.xml")
     except FileNotFound as e:
-        print(f"Правильно спрацювало: {e}")
+        print(f"Worked as expected: {e}")
